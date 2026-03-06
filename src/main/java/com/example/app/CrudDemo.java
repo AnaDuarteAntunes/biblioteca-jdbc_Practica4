@@ -1,38 +1,37 @@
 package com.example.app;
 
-import com.example.dao.LibroDao;
 import com.example.model.Libro;
+import com.example.repository.LibroRepository;
+import com.example.repository.jdbc.JdbcLibroRepository;
+import com.example.service.LibroService;
 
 public class CrudDemo {
     public static void main(String[] args) {
-        var dao = new LibroDao();
+        LibroRepository repo = new JdbcLibroRepository();
+        LibroService service = new LibroService(repo);
 
-        System.out.println("=== ESTADO INICIAL ===");
-        dao.findAll().forEach(System.out::println);
+        System.out.println("=== LISTADO ===");
+        service.listar().forEach(System.out::println);
 
-        System.out.println("\n=== INSERT ===");
-        // OJO: el ISBN debe ser único (no repetido en la tabla)
-        var nuevo = new Libro("Clean Code", "9780132350884-2", 2008, true);
-        int id = dao.insert(nuevo);
-        System.out.println("Insertado con id=" + id + " -> " + nuevo);
+        System.out.println("\n=== ALTA ===");
+        Libro nuevo = new Libro("Clean Code", "9780132350884-X", 2008, true);
+        int id = service.alta(nuevo);
+        System.out.println("Creado: " + nuevo);
 
-        System.out.println("\n=== FIND BY ID ===");
-        dao.findById(id).ifPresentOrElse(
-                System.out::println,
-                () -> System.out.println("No encontrado")
-        );
+        System.out.println("\n=== VER DETALLE ===");
+        System.out.println(service.verDetalle(id));
 
-        System.out.println("\n=== UPDATE (marcar no disponible) ===");
-        nuevo.setDisponible(false);
-        boolean updated = dao.update(nuevo);
-        System.out.println("updated=" + updated);
-        System.out.println("Después del update: " + dao.findById(id).orElse(null));
+        System.out.println("\n=== MARCAR NO DISPONIBLE ===");
+        service.marcarNoDisponible(id);
+        System.out.println(service.verDetalle(id));
 
-        System.out.println("\n=== DELETE ===");
-        boolean deleted = dao.deleteById(id);
-        System.out.println("deleted=" + deleted);
+        System.out.println("\n=== SEARCH BY TITULO ===");
+        service.buscarPorTitulo("Harry").forEach(System.out::println);
 
-        System.out.println("\n=== ESTADO FINAL ===");
-        dao.findAll().forEach(System.out::println);
+        System.out.println("\n=== BORRAR ===");
+        service.borrar(id);
+
+        System.out.println("\n=== LISTADO FINAL ===");
+        service.listar().forEach(System.out::println);
     }
 }
